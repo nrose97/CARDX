@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171d25">
+  <title>CARDX Dashboard</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="CARDX home"><span>CARD</span><b>X</b></a>
+      <div class="side-label">WORKSPACE</div>
+      <a class="nav active" href="#overview"><span class="nav-mark"></span>Overview</a>
+      <a class="nav" href="#import"><span class="nav-mark"></span>Import</a>
+      <a class="nav" href="#transfers"><span class="nav-mark"></span>Transfers</a>
+      <a class="nav" href="#history"><span class="nav-mark"></span>History</a>
+      <div class="side-bottom"><span class="status-dot"></span> Local interface preview</div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div><div class="eyebrow">MEDIA STORAGE SYSTEM</div><h1>Overview</h1></div>
+        <div class="system-pill"><span class="status-dot"></span><span id="api-status">Checking API</span></div>
+      </header>
+
+      <section class="hero">
+        <div>
+          <div class="eyebrow amber">CARDX SYSTEM</div>
+          <h2>Your media.<br><em>Your control.</em></h2>
+          <p>Import locally. Verify every copy. Sync when your NAS is ready.</p>
+        </div>
+        <div class="hero-x" aria-hidden="true">X</div>
+      </section>
+
+      <section class="metrics" aria-label="System summary">
+        <article class="metric"><div class="metric-label">LOCAL STORAGE</div><div class="metric-value">—</div><div class="metric-note">Drive integration pending</div></article>
+        <article class="metric"><div class="metric-label">NAS CONNECTION</div><div class="metric-value"><span class="neutral-dot"></span> Not configured</div><div class="metric-note">SMB setup in a later milestone</div></article>
+        <article class="metric"><div class="metric-label">ACTIVE IMPORT</div><div class="metric-value" id="active-count">0</div><div class="metric-note">Single import workflow</div></article>
+      </section>
+
+      <section class="panel" id="import">
+        <div class="panel-head"><div><div class="eyebrow">SOURCE DEVICE</div><h3>SD card import</h3></div><span class="tag">APPROVAL REQUIRED</span></div>
+        <div id="card-list" class="empty-state">
+          <div class="empty-icon">＋</div><strong>No SD card reported</strong>
+          <p>When device detection is implemented, inserted cards will appear here. Import never starts automatically.</p>
+        </div>
+      </section>
+
+      <section class="panel" id="transfers">
+        <div class="panel-head"><div><div class="eyebrow">BACKGROUND QUEUE</div><h3>NAS transfers</h3></div><span class="tag muted">NOT CONNECTED</span></div>
+        <div class="queue-placeholder"><span class="queue-line"></span><div><strong>Waiting for NAS configuration</strong><p>Verified local files will be queued for background synchronization.</p></div></div>
+      </section>
+
+      <section class="panel" id="history">
+        <div class="panel-head"><div><div class="eyebrow">ACTIVITY</div><h3>Recent imports</h3></div></div>
+        <div id="job-list" class="job-list"><p class="muted-text">No import jobs yet.</p></div>
+      </section>
+
+      <footer><span>CARDX <b>·</b> DEVELOPMENT PREVIEW</span><span>INDUSTRIAL TECH / BUILD 0.1</span></footer>
+    </main>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>
