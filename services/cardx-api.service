@@ -2,6 +2,7 @@
 Description=CARDX API
 After=network-online.target local-fs.target
 Wants=network-online.target
+RequiresMountsFor=/srv/cardx-storage
 
 [Service]
 Type=simple
@@ -9,6 +10,7 @@ User=cardx
 Group=cardx
 EnvironmentFile=-/etc/cardx/cardx.env
 WorkingDirectory=/opt/cardx/backend
+ExecStartPre=/usr/bin/mountpoint -q /srv/cardx-storage
 ExecStart=/opt/cardx/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8081
 Restart=on-failure
 RestartSec=5
