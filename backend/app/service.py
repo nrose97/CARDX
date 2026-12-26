@@ -9,8 +9,8 @@ class ImportConflict(Exception): pass
 
 class ImportService:
     ACTIVE_STATES={ImportState.AWAITING_APPROVAL,ImportState.COPYING,ImportState.VERIFYING}
-    def __init__(self,store:JobStore,engine:ImportEngine|None=None):
-        self.store=store; self.engine=engine; self._lock=Lock(); self._detected={}
+    def __init__(self,store:JobStore,engine:ImportEngine|None=None,nas_configured=False):
+        self.store=store; self.engine=engine; self.nas_configured=nas_configured; self._lock=Lock(); self._detected={}
     def detect(self,card):
         self._detected[card.device_id]=card
         return card
@@ -31,8 +31,8 @@ class ImportService:
             self.store.save(job)
         try:
             result=self.engine.import_card(device_id)
-            job.state=ImportState.LOCAL_COMPLETE
-            job.message="Local copy completed; all files passed SHA-256 verification. NAS sync is not included yet."
+            job.state=ImportState.QUEUED_FOR_NAS if self.nas_configured else ImportState.LOCAL_COMPLETE
+            job.message="Local copy SHA-256 verified; queued for NAS" if self.nas_configured else "Local copy completed and SHA-256 verified; NAS not configured"
             job.destination=result["destination"]; job.file_count=result["file_count"]
             job.total_bytes=result["total_bytes"]; job.manifest=result["manifest"]
         except (ImportEngineError,OSError) as exc:
