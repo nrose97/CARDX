@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Root-only udev helper. Mounts supported filesystem partitions read-only."""
-import os, re, stat, subprocess, sys
+import os, re, stat, subprocess, sys, pwd, grp
 from pathlib import Path
 MEDIA=Path("/mnt/cardx-media")
 ALLOWED={"vfat","exfat","ntfs","ntfs3"}
@@ -28,6 +28,6 @@ def main():
     if not re.fullmatch(r"[A-Za-z0-9-]+",uuid): return
     target=MEDIA/uuid
     target.mkdir(parents=True,exist_ok=True)
-    opts="ro,nosuid,nodev,noexec,umask=077,uid=cardx,gid=cardx"
+    uid=pwd.getpwnam("cardx").pw_uid\n    gid=grp.getgrnam("cardx").gr_gid\n    opts=f"ro,nosuid,nodev,noexec,umask=077,uid={uid},gid={gid}"
     subprocess.run(["mount","-t",fs,"-o",opts,dev,str(target)],check=True)
 if __name__=="__main__": main()
