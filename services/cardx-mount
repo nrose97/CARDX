@@ -1,0 +1,33 @@
+#!/usr/bin/env python3
+"""Root-only udev helper. Mounts supported filesystem partitions read-only."""
+import os, re, stat, subprocess, sys
+from pathlib import Path
+
+MEDIA=Path("/mnt/cardx-media")
+ALLOWED={"vfat","exfat","ntfs","ntfs3"}
+def run(args):
+    return subprocess.run(args,check=True,text=True,capture_output=True).stdout.strip()
+def main():
+    if os.geteuid()!=0: raise SystemExit("must run as root")
+    action,dev=sys.argv[1:3]
+    if not re.fullmatch(r"/dev/[a-zA-Z0-9._/-]+",dev): raise SystemExit("invalid device path")
+    if not Path(dev).exists() or not stat.S_ISBLK(os.stat(dev).st_mode): raise SystemExit("not a block device")
+    if action=="remove":
+        rows=run(["findmnt","-rn","-o","SOURCE,TARGET"]).splitlines()
+        for row in rows:
+            parts=row.split()
+            if len(parts)==2 and parts[0]==dev and parts[1].startswith(str(MEDIA)+"/"):
+                subprocess.run(["umount",parts[1]],check=False)
+        return
+    if action!="add": return
+    info=run(["lsblk","-dn","-o","TYPE,FSTYPE,UUID",dev]).split()
+    if len(info)<3 or info[0]!="part" or info[1] not in ALLOWED: return
+    fs,uuid=info[1],info[2]
+    if not re.fullmatch(r"[A-Za-z0-9-]+",uuid): return
+    target=MEDIA/uuid
+    target.mkdir(parents=True,exist_ok=True)
+    opts="ro,nosuid,nodev,noexec,umask=077"
+    if fs=="ntfs": opts+=",uid=cardx,gid=cardx"
+    elif fs in {"vfat","exfat"}: opts+=",uid=cardx,gid=cardx"
+    subprocess.run(["mount","-t",fs,"-o",opts,dev,str(target)],check=True)
+if __name__=="__main__": main()
