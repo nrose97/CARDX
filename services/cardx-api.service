@@ -1,0 +1,23 @@
+[Unit]
+Description=CARDX API
+After=network-online.target local-fs.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=cardx
+Group=cardx
+EnvironmentFile=-/etc/cardx/cardx.env
+WorkingDirectory=/opt/cardx/backend
+ExecStart=/opt/cardx/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8081
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/cardx /srv/cardx-storage
+ReadOnlyPaths=/mnt/cardx-media
+
+[Install]
+WantedBy=multi-user.target
